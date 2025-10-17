@@ -1,0 +1,266 @@
+.voice-recorder-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.voice-recorder-container {
+  background: #2a3942;
+  border-radius: 12px;
+  border: 1px solid #54656f;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  max-width: 400px;
+  width: 90%;
+  overflow: hidden;
+}
+
+.voice-recorder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #54656f;
+}
+
+.voice-recorder-header h3 {
+  color: #e9edef;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #8696a0;
+  cursor: pointer;
+  font-size: 24px;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  background: #54656f;
+  color: #e9edef;
+}
+
+.voice-recorder-content {
+  padding: 24px 20px;
+}
+
+.recording-section,
+.playback-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.recording-visual,
+.playback-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.recording-circle,
+.playback-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #00a884;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.recording-circle.recording {
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 168, 132, 0.7);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(0, 168, 132, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 168, 132, 0);
+  }
+}
+
+.recording-waves {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.recording-circle.recording + .recording-waves {
+  opacity: 1;
+}
+
+.wave {
+  width: 4px;
+  height: 20px;
+  background: #00a884;
+  border-radius: 2px;
+  animation: wave 1s infinite ease-in-out;
+}
+
+.wave:nth-child(1) { animation-delay: 0s; }
+.wave:nth-child(2) { animation-delay: 0.1s; }
+.wave:nth-child(3) { animation-delay: 0.2s; }
+
+@keyframes wave {
+  0%, 100% { height: 8px; }
+  50% { height: 20px; }
+}
+
+.playback-waveform {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.wave-bar {
+  width: 3px;
+  height: 16px;
+  background: #8696a0;
+  border-radius: 2px;
+  animation: waveBar 1s infinite ease-in-out;
+}
+
+.wave-bar:nth-child(1) { animation-delay: 0s; }
+.wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { animation-delay: 0.4s; }
+.wave-bar:nth-child(6) { animation-delay: 0.5s; }
+.wave-bar:nth-child(7) { animation-delay: 0.6s; }
+.wave-bar:nth-child(8) { animation-delay: 0.7s; }
+
+@keyframes waveBar {
+  0%, 100% { height: 8px; }
+  50% { height: 16px; }
+}
+
+.recording-info,
+.playback-info {
+  text-align: center;
+}
+
+.recording-time,
+.playback-time {
+  color: #e9edef;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+.recording-status,
+.playback-status {
+  color: #8696a0;
+  font-size: 14px;
+  margin: 0;
+}
+
+.recording-controls,
+.playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.record-btn,
+.stop-btn,
+.play-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.record-btn {
+  background: #00a884;
+}
+
+.record-btn:hover {
+  background: #008f73;
+  transform: scale(1.05);
+}
+
+.stop-btn {
+  background: #f44336;
+}
+
+.stop-btn:hover {
+  background: #d32f2f;
+  transform: scale(1.05);
+}
+
+.play-btn {
+  background: #00a884;
+}
+
+.play-btn:hover {
+  background: #008f73;
+  transform: scale(1.05);
+}
+
+.delete-btn,
+.send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.delete-btn {
+  background: #f44336;
+}
+
+.delete-btn:hover {
+  background: #d32f2f;
+  transform: scale(1.05);
+}
+
+.send-btn {
+  background: #00a884;
+}
+
+.send-btn:hover {
+  background: #008f73;
+  transform: scale(1.05);
+}
