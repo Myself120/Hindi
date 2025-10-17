@@ -1,0 +1,315 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// WhatsApp-like data model (simplified for web, SQLite dev)
+/// Notes:
+/// - Uses soft-deletes with deletedAt where applicable
+/// - Message content supports text, media, replies, forwards, reactions
+/// - Receipts per message per user: sent, delivered, read timestamps
+/// - Presence/typing handled in memory via Socket, persisted as lastSeen
+/// - E2E encryption placeholders: per chat key material
+
+model User {
+  id               String    @id @default(cuid())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  phone            String?   @unique
+  username         String?   @unique
+  displayName      String
+  about            String    @default("")
+  avatarUrl        String?
+  lastSeenAt       DateTime? // updated by presence service
+
+  ownerContacts    Contact[] @relation("OwnerContacts")
+  userContacts     Contact[] @relation("UserContacts")
+  memberships      ChatMember[]
+  messages         Message[] @relation("authorMessages")
+  reactions        Reaction[]
+  receipts         Receipt[]
+  statuses         Status[]
+  statusViews      StatusView[]
+  createdChats     Chat[]    @relation("chatCreatedBy")
+  callsInitiated   Call[]    @relation("callInitiator")
+  callsReceived    Call[]    @relation("callReceiver")
+
+  // privacy settings (simplified)
+  privacyLastSeen  PrivacyLevel @default(Everyone)
+  privacyProfile   PrivacyLevel @default(Everyone)
+  privacyStatus    PrivacyLevel @default(Everyone)
+}
+
+enum PrivacyLevel {
+  Everyone
+  Contacts
+  Nobody
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation("OwnerContacts", fields: [ownerId], references: [id])
+  contactId String
+  contact   User     @relation("UserContacts", fields: [contactId], references: [id])
+  alias     String?
+  pinned    Boolean  @default(false)
+
+  @@unique([ownerId, contactId])
+}
+
+model Chat {
+  id              String       @id @default(cuid())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  // type: direct or group
+  type            ChatType
+  title           String?
+  description     String? 
+  avatarUrl       String?
+
+  // E2E placeholder
+  encryptionType  EncryptionType @default(PerChatSymmetric)
+  encryptionKeyId String?
+
+  members         ChatMember[]
+  messages        Message[]
+  lastMessageId   String?   @unique
+  lastMessage     Message?      @relation("chatLastMessage", fields: [lastMessageId], references: [id])
+
+  // group-specific
+  createdById     String?
+  createdBy       User?         @relation("chatCreatedBy", fields: [createdById], references: [id])
+}
+
+enum ChatType {
+  Direct
+  Group
+}
+
+enum EncryptionType {
+  None
+  PerChatSymmetric
+  PerDevice
+}
+
+model ChatMember {
+  id          String     @id @default(cuid())
+  chatId      String
+  chat        Chat       @relation(fields: [chatId], references: [id])
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  role        MemberRole @default(Participant)
+  joinedAt    DateTime   @default(now())
+  mutedUntil  DateTime?
+  isAdmin     Boolean    @default(false)
+  isOwner     Boolean    @default(false)
+
+  // per-user chat state
+  archived    Boolean    @default(false)
+  pinned      Boolean    @default(false)
+  clearedAt   DateTime?
+  lastReadAt  DateTime?
+
+  @@unique([chatId, userId])
+}
+
+enum MemberRole {
+  Owner
+  Admin
+  Participant
+}
+
+model Message {
+  id              String       @id @default(cuid())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  chatId          String
+  chat            Chat         @relation(fields: [chatId], references: [id])
+  // back relation for Chat.lastMessage
+  lastMessageOfChat Chat? @relation("chatLastMessage")
+  authorId        String
+  author          User         @relation("authorMessages", fields: [authorId], references: [id])
+
+  // sequencing per chat for ordering, helps with pagination
+  seq             Int
+
+  // content
+  kind            MessageKind  @default(Text)
+  text            String?      // for Text
+  caption         String?
+
+  // reply/forward
+  replyToId       String?
+  replyTo         Message?     @relation("replyTo", fields: [replyToId], references: [id])
+  replies         Message[]    @relation("replyTo")
+  forwardFromId   String?
+  forwardFrom     Message?     @relation("forwardFrom", fields: [forwardFromId], references: [id])
+  forwards        Message[]    @relation("forwardFrom")
+
+  // media linkage
+  attachments     Attachment[]
+
+  // system
+  systemType      SystemMessageType?
+  systemData      Json?
+
+  receipts        Receipt[]
+  reactions       Reaction[]
+
+  @@unique([chatId, seq])
+  @@index([chatId, createdAt])
+}
+
+enum MessageKind {
+  Text
+  Media
+  System
+}
+
+enum SystemMessageType {
+  ChatCreated
+  MemberAdded
+  MemberRemoved
+  MemberPromoted
+  MemberDemoted
+  GroupInfoChanged
+}
+
+model Attachment {
+  id           String    @id @default(cuid())
+  createdAt    DateTime  @default(now())
+
+  messageId    String
+  message      Message   @relation(fields: [messageId], references: [id])
+
+  // media info
+  mediaType    MediaType
+  mimeType     String
+  bytes        Int
+  width        Int?
+  height       Int?
+  durationMs   Int?
+  fileUrl      String
+  thumbnailUrl String?
+
+  // encryption placeholder
+  encKeyId     String?
+  encNonce     String?
+}
+
+enum MediaType {
+  Image
+  Video
+  Audio
+  Document
+  Sticker
+  Location
+  ContactCard
+}
+
+model Receipt {
+  id          String    @id @default(cuid())
+  messageId   String
+  message     Message   @relation(fields: [messageId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  readAt      DateTime?
+
+  @@unique([messageId, userId])
+}
+
+model Reaction {
+  id          String   @id @default(cuid())
+  messageId   String
+  message     Message  @relation(fields: [messageId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  emoji       String
+  createdAt   DateTime @default(now())
+
+  @@unique([messageId, userId, emoji])
+}
+
+model Status {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  text        String?
+  attachments StatusAttachment[]
+  viewers     StatusView[]
+}
+
+// Junction model to attach media to Status posts
+model StatusAttachment {
+  id           String    @id @default(cuid())
+  statusId     String
+  status       Status    @relation(fields: [statusId], references: [id])
+  mediaType    MediaType
+  mimeType     String
+  bytes        Int
+  width        Int?
+  height       Int?
+  durationMs   Int?
+  fileUrl      String
+  thumbnailUrl String?
+  encKeyId     String?
+  encNonce     String?
+  createdAt    DateTime  @default(now())
+}
+
+model StatusView {
+  id        String   @id @default(cuid())
+  statusId  String
+  status    Status   @relation(fields: [statusId], references: [id])
+  viewerId  String
+  viewer    User     @relation(fields: [viewerId], references: [id])
+  viewedAt  DateTime @default(now())
+
+  @@unique([statusId, viewerId])
+}
+
+model Call {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  initiatorId  String
+  initiator    User     @relation("callInitiator", fields: [initiatorId], references: [id])
+  receiverId   String
+  receiver     User     @relation("callReceiver", fields: [receiverId], references: [id])
+  kind         CallKind
+  startedAt    DateTime?
+  endedAt      DateTime?
+  status       CallStatus @default(Attempted)
+}
+
+enum CallKind {
+  Voice
+  Video
+}
+
+enum CallStatus {
+  Attempted
+  Ringing
+  Connected
+  Missed
+  Rejected
+  Ended
+}
