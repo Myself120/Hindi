@@ -1,0 +1,34 @@
+# Node
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Logs
+logs
+*.log
+
+# Env
+.env
+.env.*
+/apps/**/.env
+
+# Build
+/dist
+/build
+/.turbo
+
+# Next.js
+.next/
+out/
+.next-cache/
+
+# Prisma
+/apps/**/prisma/*.db
+/apps/**/prisma/dev.db*
+/apps/**/prisma/migrations
+
+# Misc
+.DS_Store
+Thumbs.db
