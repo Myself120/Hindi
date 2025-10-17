@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #111b21;
+  color: #e9edef;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(134, 150, 160, 0.4);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(134, 150, 160, 0.6);
+}
+
+@layer utilities {
+  .chat-pattern {
+    background-color: #0b141a;
+    background-image: 
+      repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.03) 35px, rgba(255,255,255,.03) 70px);
+  }
+
+  .message-bubble {
+    max-width: 65%;
+    word-wrap: break-word;
+  }
+
+  .emoji-picker-react {
+    --epr-bg-color: #202c33 !important;
+    --epr-category-label-bg-color: #202c33 !important;
+    --epr-picker-border-color: #2a3942 !important;
+    --epr-search-input-bg-color: #2a3942 !important;
+    --epr-text-color: #e9edef !important;
+    --epr-emoji-hover-color: #2a3942 !important;
+  }
+}
