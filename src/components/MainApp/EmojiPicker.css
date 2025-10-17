@@ -1,0 +1,130 @@
+.emoji-picker-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.emoji-picker-container {
+  background: #2a3942;
+  border-radius: 12px;
+  border: 1px solid #54656f;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  max-width: 400px;
+  width: 90%;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+.emoji-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #54656f;
+}
+
+.emoji-picker-header h3 {
+  color: #e9edef;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #8696a0;
+  cursor: pointer;
+  font-size: 24px;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  background: #54656f;
+  color: #e9edef;
+}
+
+.emoji-picker-content {
+  padding: 0;
+  background: #2a3942;
+}
+
+/* Override emoji picker styles */
+.emoji-picker-content .epr-emoji-category-label {
+  background: #2a3942 !important;
+  color: #e9edef !important;
+}
+
+.emoji-picker-content .epr-emoji-category-label:hover {
+  background: #54656f !important;
+}
+
+.emoji-picker-content .epr-emoji {
+  filter: none !important;
+}
+
+.emoji-picker-content .epr-emoji:hover {
+  background: #54656f !important;
+}
+
+.emoji-picker-content .epr-search {
+  background: #202c33 !important;
+  border: 1px solid #54656f !important;
+  color: #e9edef !important;
+}
+
+.emoji-picker-content .epr-search::placeholder {
+  color: #8696a0 !important;
+}
+
+.emoji-picker-content .epr-category-nav {
+  background: #2a3942 !important;
+}
+
+.emoji-picker-content .epr-category-nav button {
+  background: none !important;
+  color: #8696a0 !important;
+}
+
+.emoji-picker-content .epr-category-nav button:hover {
+  background: #54656f !important;
+  color: #e9edef !important;
+}
+
+.emoji-picker-content .epr-category-nav button.epr-ctg-btn-active {
+  background: #00a884 !important;
+  color: white !important;
+}
+
+.emoji-picker-content .epr-emoji-list {
+  background: #2a3942 !important;
+}
+
+.emoji-picker-content .epr-emoji-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.emoji-picker-content .epr-emoji-list::-webkit-scrollbar-track {
+  background: #202c33;
+}
+
+.emoji-picker-content .epr-emoji-list::-webkit-scrollbar-thumb {
+  background: #54656f;
+  border-radius: 3px;
+}
+
+.emoji-picker-content .epr-emoji-list::-webkit-scrollbar-thumb:hover {
+  background: #667781;
+}
